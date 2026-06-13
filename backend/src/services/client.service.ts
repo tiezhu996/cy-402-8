@@ -2,13 +2,15 @@ import { Prisma } from "@prisma/client";
 import { prisma } from "../utils/prisma";
 
 export async function listClients(search?: string) {
+  const keyword = search?.trim();
   return prisma.client.findMany({
-    where: search
+    where: keyword
       ? {
           OR: [
-            { name: { contains: search, mode: "insensitive" } },
-            { email: { contains: search, mode: "insensitive" } },
-            { phone: { contains: search, mode: "insensitive" } }
+            { name: { contains: keyword, mode: "insensitive" } },
+            { identityNo: { contains: keyword, mode: "insensitive" } },
+            { email: { contains: keyword, mode: "insensitive" } },
+            { phone: { contains: keyword, mode: "insensitive" } }
           ]
         }
       : undefined,

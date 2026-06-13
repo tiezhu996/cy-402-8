@@ -8,7 +8,7 @@ export function useFileUpload() {
   const [uploading, setUploading] = useState(false);
 
   async function upload(file: File, meta: { caseId: string; fileType: DocumentType; title?: string }) {
-    if (file.size >= 20 * 1024 * 1024) {
+    if (file.size > 20 * 1024 * 1024) {
       throw new Error("文件不能超过 20MB");
     }
     const formData = new FormData();

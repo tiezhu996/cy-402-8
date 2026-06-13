@@ -15,7 +15,7 @@ const storage = multer.diskStorage({
 
 export const upload = multer({
   storage,
-  limits: { fileSize: 20 * 1024 * 1024 },
+  limits: { fileSize: 20 * 1024 * 1024 + 1 },
   fileFilter: (_req, file, callback) => {
     const allowed = [".pdf", ".doc", ".docx", ".png", ".jpg", ".jpeg", ".txt"];
     const ext = path.extname(file.originalname).toLowerCase();

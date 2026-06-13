@@ -31,7 +31,7 @@ export function ClientsPage() {
           prefix={<SearchOutlined />}
           placeholder="搜索姓名、证件号、电话"
           style={{ width: 280 }}
-          onPressEnter={(event) => void fetchClients(event.currentTarget.value)}
+          onPressEnter={(event) => void fetchClients(event.currentTarget.value.trim())}
         />
       </Space>
       <section style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))", gap: 14 }}>

@@ -1,4 +1,4 @@
-import type { CaseStatus, CaseType } from "@prisma/client";
+import type { CaseStatus, CaseType, Prisma } from "@prisma/client";
 import { prisma } from "../utils/prisma";
 
 export type CaseFilters = {
@@ -20,21 +20,22 @@ const caseInclude = {
 };
 
 export async function listCases(filters: CaseFilters) {
+  const where: Prisma.CaseWhereInput = {};
+  if (filters.type) where.type = filters.type;
+  if (filters.status) where.status = filters.status;
+  if (filters.startDate || filters.endDate) {
+    where.acceptedAt = {};
+    if (filters.startDate) where.acceptedAt.gte = new Date(filters.startDate);
+    if (filters.endDate) where.acceptedAt.lte = new Date(filters.endDate);
+  }
+  if (filters.lawyerId) {
+    where.OR = [
+      { mainLawyerId: filters.lawyerId },
+      { collaborators: { some: { userId: filters.lawyerId } } }
+    ];
+  }
   return prisma.case.findMany({
-    where: {
-      type: filters.type,
-      status: filters.status,
-      acceptedAt:
-        filters.startDate || filters.endDate
-          ? {
-              gte: filters.startDate ? new Date(filters.startDate) : undefined,
-              lte: filters.endDate ? new Date(filters.endDate) : undefined
-            }
-          : undefined,
-      AND: filters.lawyerId
-        ? [{ mainLawyerId: filters.lawyerId }, { collaborators: { some: { userId: filters.lawyerId } } }]
-        : undefined
-    },
+    where,
     include: caseInclude,
     orderBy: { acceptedAt: "desc" }
   });

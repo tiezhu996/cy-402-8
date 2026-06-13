@@ -57,9 +57,9 @@ export async function billingSummary() {
     (acc, row) => {
       const amount = Number(row.amount);
       acc.receivable += amount;
-      if (row.status === "paid") {
+      if (row.status === "paid" || row.status === "invoiced") {
         acc.received += amount;
-      } else {
+      } else if (row.status === "pending") {
         acc.pending += amount;
       }
       return acc;

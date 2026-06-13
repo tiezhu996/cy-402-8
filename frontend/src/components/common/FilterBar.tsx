@@ -1,5 +1,6 @@
 import { Button, DatePicker, Select, Space } from "antd";
 import type { Dayjs } from "dayjs";
+import { useState } from "react";
 import type { CaseQuery } from "../../api/case";
 import type { User } from "../../types";
 import { CaseStatusLabels, CaseTypeLabels } from "../../types/enums";
@@ -13,7 +14,12 @@ export function FilterBar({
   users: User[];
   onChange: (query: CaseQuery) => void;
 }) {
-  const query: CaseQuery = {};
+  const [query, setQuery] = useState<CaseQuery>({});
+
+  function commit(next: CaseQuery) {
+    setQuery(next);
+    onChange({ ...next });
+  }
 
   return (
     <div className="toolbar-band">
@@ -24,8 +30,9 @@ export function FilterBar({
           style={{ width: 140 }}
           options={Object.entries(CaseTypeLabels).map(([value, label]) => ({ value, label }))}
           onChange={(value) => {
-            query.type = value;
-            onChange({ ...query });
+            const next = { ...query };
+            if (value) next.type = value; else delete next.type;
+            commit(next);
           }}
         />
         <Select
@@ -34,8 +41,9 @@ export function FilterBar({
           style={{ width: 140 }}
           options={Object.entries(CaseStatusLabels).map(([value, label]) => ({ value, label }))}
           onChange={(value) => {
-            query.status = value;
-            onChange({ ...query });
+            const next = { ...query };
+            if (value) next.status = value; else delete next.status;
+            commit(next);
           }}
         />
         <Select
@@ -46,18 +54,20 @@ export function FilterBar({
           style={{ width: 180 }}
           options={users.map((user) => ({ value: user.id, label: user.name }))}
           onChange={(value) => {
-            query.lawyerId = value;
-            onChange({ ...query });
+            const next = { ...query };
+            if (value) next.lawyerId = value; else delete next.lawyerId;
+            commit(next);
           }}
         />
         <DatePicker.RangePicker
           onChange={(range: Range) => {
-            query.startDate = range?.[0]?.format("YYYY-MM-DD");
-            query.endDate = range?.[1]?.format("YYYY-MM-DD");
-            onChange({ ...query });
+            const next = { ...query };
+            if (range?.[0]) next.startDate = range[0].format("YYYY-MM-DD"); else delete next.startDate;
+            if (range?.[1]) next.endDate = range[1].format("YYYY-MM-DD"); else delete next.endDate;
+            commit(next);
           }}
         />
-        <Button onClick={() => onChange({})}>重置</Button>
+        <Button onClick={() => commit({})}>重置</Button>
       </Space>
     </div>
   );
